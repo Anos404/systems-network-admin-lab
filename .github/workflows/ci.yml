@@ -1,0 +1,31 @@
+
+name: Lab 07 CI Pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -f docker/Dockerfile -t systems-network-admin-lab:test .
+
+      - name: Run web container
+        run: |
+          docker run -d --name lab-web -p 8080:80 systems-network-admin-lab:test
+
+      - name: Test website
+        run: |
+          curl --fail http://localhost:8080
+          curl --fail http://localhost:8080 | grep "Systems and Network Administration"
+
+      - name: Clean up
+        if: always()
+        run: docker rm -f lab-web || true
